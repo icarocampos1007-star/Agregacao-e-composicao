@@ -1,0 +1,170 @@
+1) Exemplos de Agregação e Composição
+
+Agregação (relação "tem-um" onde os objetos podem existir independentemente):
+
+· Professor e Turma (um professor pode existir sem uma turma específica)
+· Cliente e Pedido (um cliente pode existir sem fazer pedidos)
+
+Composição (relação "parte-de" onde as partes não existem sem o todo):
+
+· Pedido e ItemPedido (os itens não existem sem o pedido)
+· Casa e Quarto (os quartos não existem sem a casa)
+
+2) Classe e Atributo final
+
+· Classe final: Não pode ser estendida/herdada por outras classes
+· Atributo final: Não pode ter seu valor alterado após a inicialização (constante)
+
+3) Vantagem de Método Estático
+
+Pode ser chamado sem instanciar um objeto da classe, economizando memória e sendo útil para métodos utilitários.
+
+4) Dois Métodos da Classe Object
+
+· equals(): Compara se dois objetos são iguais
+· toString(): Retorna uma representação em string do objeto
+
+5) Calculadora com JOptionPane
+
+import javax.swing.JOptionPane;
+
+public class Calculadora {
+    public static void main(String[] args) {
+        try {
+            String num1Str = JOptionPane.showInputDialog("Digite o primeiro número:");
+            String num2Str = JOptionPane.showInputDialog("Digite o segundo número:");
+            
+            double num1 = Double.parseDouble(num1Str);
+            double num2 = Double.parseDouble(num2Str);
+            
+            String[] opcoes = {"+", "-", "×", "÷"};
+            int operacao = JOptionPane.showOptionDialog(null, 
+                "Escolha a operação:", "Calculadora",
+                JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE,
+                null, opcoes, opcoes[0]);
+            
+            double resultado = 0;
+            switch(operacao) {
+                case 0: resultado = num1 + num2; break;
+                case 1: resultado = num1 - num2; break;
+                case 2: resultado = num1 * num2; break;
+                case 3: 
+                    if(num2 == 0) {
+                        JOptionPane.showMessageDialog(null, "Erro: Divisão por zero!");
+                        return;
+                    }
+                    resultado = num1 / num2; 
+                    break;
+                default: return;
+            }
+            
+            JOptionPane.showMessageDialog(null, "Resultado: " + resultado);
+            
+        } catch(NumberFormatException e) {
+            JOptionPane.showMessageDialog(null, "Erro: Número inválido!");
+        }
+    }
+}
+
+6) Classe Professor e Turma (Agregação)
+
+class Professor {
+    private String nome;
+    
+    public Professor(String nome) {
+        this.nome = nome;
+    }
+    
+    public String getNome() {
+        return nome;
+    }
+}
+
+class Turma {
+    private String codigo;
+    private Professor professor;
+    
+    public Turma(String codigo) {
+        this.codigo = codigo;
+    }
+    
+    public void setProfessor(Professor p) {
+        this.professor = p;
+    }
+    
+    public void resumo() {
+        System.out.println("Código da turma: " + codigo);
+        if(professor != null) {
+            System.out.println("Professor: " + professor.getNome());
+        } else {
+            System.out.println("Professor não atribuído");
+        }
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Professor prof1 = new Professor("João Silva");
+        Professor prof2 = new Professor("Maria Santos");
+        
+        Turma turma = new Turma("T001");
+        turma.setProfessor(prof1);
+        turma.resumo();
+        
+        turma.setProfessor(prof2);
+        turma.resumo();
+    }
+}
+
+7) Sistema de Pedidos (Composição)
+
+import java.util.ArrayList;
+import java.util.List;
+
+class Pedido {
+    private List<ItemPedido> itens;
+    
+    public Pedido() {
+        this.itens = new ArrayList<>();
+    }
+    
+    public void adicionarItem(String nomeProduto, int quantidade, double precoUnitario) {
+        ItemPedido item = new ItemPedido(nomeProduto, quantidade, precoUnitario);
+        itens.add(item);
+    }
+    
+    public double valorTotal() {
+        double total = 0;
+        for(ItemPedido item : itens) {
+            total += item.subtotal();
+        }
+        return total;
+    }
+    
+    class ItemPedido {
+        private String nomeProduto;
+        private int quantidade;
+        private double precoUnitario;
+        
+        public ItemPedido(String nomeProduto, int quantidade, double precoUnitario) {
+            this.nomeProduto = nomeProduto;
+            this.quantidade = quantidade;
+            this.precoUnitario = precoUnitario;
+        }
+        
+        public double subtotal() {
+            return quantidade * precoUnitario;
+        }
+    }
+}
+
+public class SistemaPedidos {
+    public static void main(String[] args) {
+        Pedido pedido = new Pedido();
+        
+        pedido.adicionarItem("Teclado", 2, 150.0);
+        pedido.adicionarItem("Mouse", 1, 80.0);
+        
+        System.out.println("Valor total do pedido: R$ " + pedido.valorTotal());
+    }
+}
